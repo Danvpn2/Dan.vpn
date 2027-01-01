@@ -1,0 +1,9 @@
+{
+  "id": "welcome-1",
+  "enabled": false,
+  "title": "Dan.vpn",
+  "message": "به Dan.vpn خوش آمدید.",
+  "button_text": "کانال",
+  "button_url": "https://t.me/V2RayConfing7",
+  "level": "info"
+}
