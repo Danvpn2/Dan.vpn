@@ -72,7 +72,6 @@
 | `Dan.vpn-<version>-linux-x64.AppImage` / `.tar.gz` | سایر توزیع‌های لینوکس |
 
 اندروید ۷ یا جدیدتر. برای بررسی سلامت فایل، `SHA256SUMS.txt` همراه هر نسخه منتشر می‌شود.
-کد منبع کامل هر نسخه به‌صورت فایل `Dan.vpn-<version>-source.zip` در همان Release قرار دارد.
 
 ### ارتباط با ما
 
@@ -158,7 +157,6 @@ Get the latest version from [Releases](https://github.com/Danvpn2/Dan.vpn/releas
 | `Dan.vpn-<version>-linux-x64.AppImage` / `.tar.gz` | other Linux distros |
 
 Android 7.0 or newer. Each release includes `SHA256SUMS.txt` to check the files.
-The complete source code of each version is attached to its release as `Dan.vpn-<version>-source.zip`.
 
 ### Contact
 
