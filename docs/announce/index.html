@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>مدیریت اطلاعیه Dan.vpn</title>
+<title>مدیریت اطلاعیه‌های Dan.vpn</title>
 <style>
   :root { --bg:#0C192C; --card:#13243d; --line:#24395a; --txt:#e9eef7; --mut:#9fb0c9; --pur:#B44CFF; --cy:#3DE0FF; }
   * { box-sizing: border-box; }
@@ -28,13 +28,25 @@
   .preview.warning { border-color:#F2C94C; }
   .preview h3 { margin:0 0 6px; }
   small { color:var(--mut); }
+  .item { border:1px solid var(--line); border-radius:14px; padding:12px; margin-top:10px; background:#0f1e34; }
+  .item .head { display:flex; align-items:center; gap:8px; }
+  .num { width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; background:linear-gradient(135deg,var(--pur),var(--cy)); color:#071021; font-weight:bold; flex:none; }
+  .tag { font-size:11px; border:1px solid var(--line); border-radius:8px; padding:0 6px; flex:none; }
+  .tag.on { color:#5be38b; border-color:rgba(91,227,139,.5); } .tag.off { color:#9fb0c9; } .tag.warn { color:#F2C94C; border-color:rgba(242,201,76,.5); }
+  .summary { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  button.icon { padding:6px 10px; min-width:38px; background:#0a1424; border:1px solid var(--line); color:var(--txt); font-weight:normal; }
+  button.del { color:#ff6b7a; } button:disabled { opacity:.4; cursor:default; }
+  .editor { margin-top:8px; border-top:1px dashed var(--line); padding-top:6px; }
+  .empty { color:var(--mut); text-align:center; padding:18px 0; }
+  .sticky { position:sticky; bottom:0; padding:12px 0; background:linear-gradient(transparent, var(--bg) 35%); }
+  .sticky button { width:100%; padding:14px; font-size:16px; box-shadow:0 0 24px rgba(180,76,255,.45); }
 </style>
 </head>
 <body>
 <main>
-  <h1>مدیریت اطلاعیه Dan.vpn</h1>
-  <p style="margin:0 0 6px"><a href="../configs/" style="color:#3DE0FF;font-size:13px;text-decoration:none;border:1px solid #24395a;border-radius:10px;padding:4px 10px">مدیریت کانفیگ‌های رایگان ←</a></p>
-  <p class="sub">این صفحه فایل <code>announcement.json</code> مخزن را ویرایش می‌کند. اپ هنگام باز شدن آن را می‌خواند و هر اطلاعیه را (بر اساس شناسه) فقط یک بار نشان می‌دهد.</p>
+  <h1>مدیریت اطلاعیه‌های Dan.vpn</h1>
+  <p style="margin:0 0 6px"><a href="../configs/" style="color:#3DE0FF;font-size:13px;text-decoration:none;border:1px solid #24395a;border-radius:10px;padding:4px 10px">کانفیگ‌ها، فایل‌های OpenVPN و حامیان ←</a></p>
+  <p class="sub">این صفحه فایل <code>announcement.json</code> مخزن را ویرایش می‌کند. اپ هنگام باز شدن اطلاعیه‌های فعال را به‌ترتیب نشان می‌دهد و هر اطلاعیه را (بر اساس شناسه) فقط یک بار. برای نمایش دوبارهٔ یک اطلاعیه، شناسهٔ آن را عوض کنید.</p>
 
   <div class="card">
     <label for="token">توکن GitHub (دسترسی contents: write روی همین مخزن)</label>
@@ -42,36 +54,23 @@
     <div class="row" style="margin-top:10px">
       <button id="saveToken" class="ghost" type="button">ذخیره توکن در این مرورگر</button>
       <button id="forgetToken" class="ghost" type="button">حذف توکن</button>
-      <button id="load" class="ghost" type="button">بارگذاری اطلاعیه فعلی</button>
+      <button id="load" class="ghost" type="button">بارگذاری دوباره</button>
     </div>
     <small>توکن فقط در localStorage همین مرورگر نگه داشته می‌شود و جایی ارسال نمی‌شود جز api.github.com.</small>
   </div>
 
   <div class="card">
-    <label for="id">شناسه (برای نمایش دوباره، شناسه را عوض کنید)</label>
-    <input id="id" type="text" class="ltr" placeholder="مثلاً news-2026-01">
-    <div class="switch"><input id="enabled" type="checkbox"><label for="enabled" style="margin:0">فعال باشد</label></div>
-    <label for="title">عنوان</label>
-    <input id="title" type="text">
-    <label for="message">متن پیام</label>
-    <textarea id="message"></textarea>
-    <label for="button_text">متن دکمه (اختیاری)</label>
-    <input id="button_text" type="text">
-    <label for="button_url">لینک دکمه (اختیاری)</label>
-    <input id="button_url" type="url" class="ltr" placeholder="https://t.me/…">
-    <label for="level">نوع</label>
-    <select id="level"><option value="info">اطلاع‌رسانی (info)</option><option value="warning">هشدار (warning)</option></select>
-    <div class="row" style="margin-top:14px">
-      <button id="newId" class="ghost" type="button">شناسه جدید</button>
-      <button id="save" type="button">ذخیره و انتشار</button>
-    </div>
-    <div id="status"></div>
+    <b>اطلاعیهٔ جدید</b>
+    <div id="form"></div>
+    <div class="row" style="margin-top:12px"><button id="add" type="button">+ افزودن اطلاعیه</button></div>
   </div>
 
   <div class="card">
-    <small>پیش‌نمایش</small>
-    <div id="preview" class="preview"><h3 id="pTitle"></h3><div id="pMsg"></div></div>
+    <div class="row" style="justify-content:space-between"><b>لیست اطلاعیه‌ها</b><small id="count"></small></div>
+    <div id="list"></div>
   </div>
+  <div id="status"></div>
+  <div class="sticky"><button id="save" type="button">ذخیره و انتشار</button></div>
 </main>
 <script>
 const REPO = "Danvpn2/Dan.vpn";
@@ -79,8 +78,8 @@ const PATH = "announcement.json";
 const BRANCH = "main";
 const API = `https://api.github.com/repos/${REPO}/contents/${PATH}`;
 const $ = (id) => document.getElementById(id);
-const fields = ["id","title","message","button_text","button_url","level"];
-let sha = null;
+let items = [], dirty = false, draft = null;
+const open = new Set();
 
 function status(msg, ok) { const s = $("status"); s.textContent = msg; s.className = ok === undefined ? "" : (ok ? "ok" : "err"); }
 function token() { return $("token").value.trim(); }
@@ -89,71 +88,129 @@ function headers() {
   if (token()) h["Authorization"] = "Bearer " + token();
   return h;
 }
-function b64encode(str) { return btoa(String.fromCharCode(...new TextEncoder().encode(str))); }
+function b64encode(str) { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }
 function b64decode(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function newId() { const d = new Date(); return "a-" + d.toISOString().slice(0, 16).replace(/[-:T]/g, "") + "-" + Math.random().toString(36).slice(2, 5); }
+function esc(t) { const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+function blank() { return { id: newId(), enabled: true, title: "", message: "", button_text: "", button_url: "", level: "info" }; }
+function norm(a) { return { id: (a.id || "").trim(), enabled: !!a.enabled, title: a.title || "", message: a.message || "", button_text: a.button_text || "", button_url: (a.button_url || "").trim(), level: a.level === "warning" ? "warning" : "info" }; }
+function problem(a) {
+  if (!a.id.trim()) return "شناسه خالی است";
+  if (!a.title.trim() && !a.message.trim()) return "عنوان یا متن لازم است";
+  if (a.button_url && !/^https?:\/\//.test(a.button_url.trim())) return "لینک دکمه باید با https:// شروع شود";
+  return "";
+}
+function mark() { dirty = true; }
 
-function collect() {
-  return {
-    id: $("id").value.trim(),
-    enabled: $("enabled").checked,
-    title: $("title").value,
-    message: $("message").value,
-    button_text: $("button_text").value,
-    button_url: $("button_url").value.trim(),
-    level: $("level").value,
+function fields(box, a, onChange) {
+  const add = (label, el) => { const l = document.createElement("label"); l.textContent = label; box.appendChild(l); box.appendChild(el); };
+  const mk = (tag, key, opts = {}) => {
+    const el = document.createElement(tag);
+    if (tag === "input") el.type = opts.type || "text";
+    if (opts.ltr) el.className = "ltr";
+    if (opts.ph) el.placeholder = opts.ph;
+    el.value = a[key] || "";
+    el.oninput = () => { a[key] = el.value; onChange(); };
+    return el;
   };
+  add("شناسه", mk("input", "id", { ltr: true }));
+  const sw = document.createElement("div"); sw.className = "switch";
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!a.enabled; cb.onchange = () => { a.enabled = cb.checked; onChange(); };
+  const cl = document.createElement("span"); cl.textContent = "فعال باشد"; sw.append(cb, cl); box.appendChild(sw);
+  add("عنوان", mk("input", "title"));
+  add("متن پیام", mk("textarea", "message"));
+  add("متن دکمه (اختیاری)", mk("input", "button_text"));
+  add("لینک دکمه (اختیاری)", mk("input", "button_url", { type: "url", ltr: true, ph: "https://t.me/…" }));
+  const sel = document.createElement("select");
+  sel.innerHTML = '<option value="info">اطلاع‌رسانی (info)</option><option value="warning">هشدار (warning)</option>';
+  sel.value = a.level || "info"; sel.onchange = () => { a.level = sel.value; onChange(); };
+  add("نوع", sel);
 }
-function fill(a) {
-  fields.forEach(f => { if (a[f] !== undefined) $(f).value = a[f]; });
-  $("enabled").checked = !!a.enabled;
-  preview();
+function renderForm() { draft = blank(); $("form").innerHTML = ""; fields($("form"), draft, () => {}); }
+function render() {
+  const list = $("list"); list.innerHTML = "";
+  $("count").textContent = items.length ? `${items.length} مورد` : "";
+  if (!items.length) { list.innerHTML = '<div class="empty">اطلاعیه‌ای وجود ندارد.</div>'; return; }
+  items.forEach((a, i) => {
+    if (!a._k) a._k = Math.random().toString(36).slice(2);
+    const box = document.createElement("div"); box.className = "item";
+    const p = problem(a);
+    if (p) box.style.borderColor = "#ff6b7a";
+    const tag = !a.enabled ? ["off", "غیرفعال"] : a.level === "warning" ? ["warn", "هشدار"] : ["on", "فعال"];
+    box.innerHTML = `<div class="head"><span class="num">${i + 1}</span><span class="tag ${tag[0]}">${tag[1]}</span>
+      <span class="summary">${esc(a.title || a.message)}</span>
+      <div class="row" style="flex:none;gap:6px">
+        <button class="icon up" title="بالا" ${i === 0 ? "disabled" : ""}>▲</button>
+        <button class="icon down" title="پایین" ${i === items.length - 1 ? "disabled" : ""}>▼</button>
+        <button class="icon edit" title="ویرایش">✎</button>
+        <button class="icon del" title="حذف">✕</button>
+      </div></div>`;
+    if (open.has(a._k)) {
+      const ed = document.createElement("div"); ed.className = "editor"; box.appendChild(ed);
+      fields(ed, a, mark);
+      const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "10px";
+      const ok = document.createElement("button"); ok.type = "button"; ok.className = "ghost"; ok.textContent = "✓ تأیید ویرایش";
+      ok.onclick = () => { open.delete(a._k); render(); };
+      const nid = document.createElement("button"); nid.type = "button"; nid.className = "ghost"; nid.textContent = "شناسهٔ جدید (نمایش دوباره)";
+      nid.onclick = () => { a.id = newId(); mark(); render(); };
+      row.append(ok, nid); ed.appendChild(row);
+      if (p) { const e = document.createElement("div"); e.className = "err"; e.textContent = p; ed.appendChild(e); }
+    }
+    box.querySelector(".up").onclick = () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; mark(); render(); };
+    box.querySelector(".down").onclick = () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; mark(); render(); };
+    box.querySelector(".edit").onclick = () => { open.has(a._k) ? open.delete(a._k) : open.add(a._k); render(); };
+    box.querySelector(".del").onclick = () => { if (confirm("این اطلاعیه حذف شود؟")) { items.splice(i, 1); mark(); render(); } };
+    list.appendChild(box);
+  });
 }
-function preview() {
-  const a = collect();
-  $("pTitle").textContent = (a.level === "warning" ? "⚠️ " : "") + a.title + (a.enabled ? "" : " (غیرفعال)");
-  $("pMsg").textContent = a.message;
-  $("preview").className = "preview " + a.level;
+function add() {
+  const a = norm(draft);
+  const p = problem(a); if (p) { status(p, false); return; }
+  if (items.some(x => x.id === a.id)) { status("این شناسه قبلاً استفاده شده است.", false); return; }
+  items.unshift(a); mark(); renderForm(); render();
+  status("اطلاعیه اضافه شد. برای انتشار «ذخیره و انتشار» را بزنید.", true);
 }
-
 async function load() {
   status("در حال بارگذاری…");
   try {
     const r = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
-    if (r.status === 404) { sha = null; status("فایل هنوز وجود ندارد؛ با ذخیره ساخته می‌شود.", true); return; }
+    if (r.status === 404) { items = []; render(); status("فایل هنوز وجود ندارد؛ با ذخیره ساخته می‌شود.", true); return; }
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
-    const j = await r.json();
-    sha = j.sha;
-    fill(JSON.parse(b64decode(j.content)));
-    status("اطلاعیه فعلی بارگذاری شد.", true);
+    const data = JSON.parse(b64decode((await r.json()).content));
+    items = (Array.isArray(data.items) ? data.items : (data.id ? [data] : [])).map(norm);
+    open.clear(); dirty = false; render();
+    status("اطلاعیه‌ها بارگذاری شد.", true);
   } catch (e) { status("خطا در بارگذاری: " + e.message, false); }
 }
-
 async function save() {
   if (!token()) { status("ابتدا توکن را وارد کنید.", false); return; }
-  const a = collect();
-  if (!a.id) { status("شناسه را وارد کنید.", false); return; }
-  if (a.button_url && !/^https?:\/\//.test(a.button_url)) { status("لینک دکمه باید با https:// شروع شود.", false); return; }
+  const clean = items.map(norm);
+  const bad = clean.map(problem).filter(Boolean);
+  if (bad.length) { status(`${bad.length} اطلاعیه ایراد دارد: ${bad[0]}`, false); return; }
+  const ids = clean.map(a => a.id); if (new Set(ids).size !== ids.length) { status("شناسهٔ تکراری وجود دارد.", false); return; }
+  // Top-level fields = first enabled item, so older app versions still show one announcement.
+  const first = clean.find(a => a.enabled) || { id: "", enabled: false, title: "", message: "", button_text: "", button_url: "", level: "info" };
+  const data = { ...first, items: clean };
   status("در حال ذخیره…");
   try {
-    // Always read the latest sha first so the PUT never conflicts.
     const g = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
-    sha = g.ok ? (await g.json()).sha : null;
-    const body = { message: `announcement: ${a.id}`, content: b64encode(JSON.stringify(a, null, 2) + "\n"), branch: BRANCH };
+    const sha = g.ok ? (await g.json()).sha : null;
+    const body = { message: `announcements: ${clean.length} item(s)`, content: b64encode(JSON.stringify(data, null, 2) + "\n"), branch: BRANCH };
     if (sha) body.sha = sha;
     const r = await fetch(API, { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
-    sha = (await r.json()).content.sha;
+    items = clean; dirty = false; render();
     status("ذخیره شد ✓ (ممکن است تا چند دقیقه طول بکشد تا اپ نسخه جدید را ببیند)", true);
   } catch (e) { status("خطا در ذخیره: " + e.message, false); }
 }
-
 $("token").value = localStorage.getItem("dani_gh_token") || "";
 $("saveToken").onclick = () => { localStorage.setItem("dani_gh_token", token()); status("توکن در این مرورگر ذخیره شد.", true); };
 $("forgetToken").onclick = () => { localStorage.removeItem("dani_gh_token"); $("token").value = ""; status("توکن حذف شد.", true); };
-$("load").onclick = load;
+$("load").onclick = () => { if (!dirty || confirm("تغییرات ذخیره‌نشده از بین می‌رود. ادامه؟")) load(); };
+$("add").onclick = add;
 $("save").onclick = save;
-$("newId").onclick = () => { const d = new Date(); $("id").value = "a-" + d.toISOString().slice(0,16).replace(/[-:T]/g, ""); preview(); };
-document.querySelectorAll("input,textarea,select").forEach(el => el.addEventListener("input", preview));
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+renderForm(); render();
 load();
 </script>
 </body>
