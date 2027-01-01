@@ -67,6 +67,9 @@
 | `Dan.vpn-<version>-arm64-v8a.apk` | تقریباً همه‌ی گوشی‌های چند سال اخیر |
 | `Dan.vpn-<version>-armeabi-v7a.apk` | گوشی‌های قدیمی ۳۲ بیتی |
 | `Dan.vpn-<version>-universal-arm.apk` | اگر مطمئن نیستید |
+| `Dan.vpn-<version>-windows-x64.exe` / `.msi` | ویندوز ۱۰ و ۱۱ |
+| `Dan.vpn-<version>-linux-x64.deb` | اوبونتو / دبیان |
+| `Dan.vpn-<version>-linux-x64.AppImage` / `.tar.gz` | سایر توزیع‌های لینوکس |
 
 اندروید ۷ یا جدیدتر. برای بررسی سلامت فایل، `SHA256SUMS.txt` همراه هر نسخه منتشر می‌شود.
 کد منبع کامل هر نسخه به‌صورت فایل `Dan.vpn-<version>-source.zip` در همان Release قرار دارد.
@@ -150,6 +153,9 @@ Get the latest version from [Releases](https://github.com/Danvpn2/Dan.vpn/releas
 | `Dan.vpn-<version>-arm64-v8a.apk` | almost every phone from the last ~8 years |
 | `Dan.vpn-<version>-armeabi-v7a.apk` | older 32-bit phones |
 | `Dan.vpn-<version>-universal-arm.apk` | if you are not sure |
+| `Dan.vpn-<version>-windows-x64.exe` / `.msi` | Windows 10 / 11 |
+| `Dan.vpn-<version>-linux-x64.deb` | Ubuntu / Debian |
+| `Dan.vpn-<version>-linux-x64.AppImage` / `.tar.gz` | other Linux distros |
 
 Android 7.0 or newer. Each release includes `SHA256SUMS.txt` to check the files.
 The complete source code of each version is attached to its release as `Dan.vpn-<version>-source.zip`.
