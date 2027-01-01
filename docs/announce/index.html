@@ -69,6 +69,13 @@
     <div class="row" style="justify-content:space-between"><b>لیست اطلاعیه‌ها</b><small id="count"></small></div>
     <div id="list"></div>
   </div>
+  <div class="card" id="updCard">
+    <div class="row" style="justify-content:space-between"><b>اعلان به‌روزرسانی (Update notice)</b><small id="ucount"></small></div>
+    <small>وقتی نسخهٔ واردشده از نسخهٔ نصب‌شده جدیدتر باشد، اپ پنجرهٔ «آپدیت» را هنگام باز شدن نشان می‌دهد و همین پیام را اولین مورد بنر بالای صفحهٔ اصلی می‌گذارد. در حالت «اجباری» دکمهٔ «بعداً» نیست. اگر چند مورد فعال باشد، جدیدترین نسخه استفاده می‌شود. «Build» اختیاری است (برای نسخهٔ هم‌نام با versionCode بالاتر، مثلاً 1.0.4 با build 6).</small>
+    <div id="uform"></div>
+    <div class="row" style="margin-top:12px"><button id="uadd" type="button">+ افزودن اعلان به‌روزرسانی</button></div>
+    <div id="ulist"></div>
+  </div>
   <div id="status"></div>
   <div class="sticky"><button id="save" type="button">ذخیره و انتشار</button></div>
 </main>
@@ -79,6 +86,9 @@ const BRANCH = "main";
 const API = `https://api.github.com/repos/${REPO}/contents/${PATH}`;
 const $ = (id) => document.getElementById(id);
 let items = [], dirty = false, draft = null;
+let updates = [], udraft = null;
+const uopen = new Set();
+const DEFAULT_DL = "https://github.com/Danvpn2/Dan.vpn/releases/latest";
 const open = new Set();
 
 function status(msg, ok) { const s = $("status"); s.textContent = msg; s.className = ok === undefined ? "" : (ok ? "ok" : "err"); }
@@ -125,6 +135,74 @@ function fields(box, a, onChange) {
   sel.innerHTML = '<option value="info">اطلاع‌رسانی (info)</option><option value="warning">هشدار (warning)</option>';
   sel.value = a.level || "info"; sel.onchange = () => { a.level = sel.value; onChange(); };
   add("نوع", sel);
+}
+function ublank() { return { id: "u-" + newId().slice(2), enabled: true, version: "", build: "", message: "", url: DEFAULT_DL, mandatory: false }; }
+function unorm(u) {
+  const b = parseInt(u.build, 10);
+  return { id: (u.id || "").trim() || ("u-" + newId().slice(2)), enabled: u.enabled !== false, version: (u.version || "").trim(),
+    build: Number.isFinite(b) && b > 0 ? b : 0, message: u.message || "", url: (u.url || "").trim() || DEFAULT_DL, mandatory: !!u.mandatory };
+}
+function uproblem(u) {
+  if (!/^\d+(\.\d+)+$/.test((u.version || "").trim())) return "نسخه باید مثل 1.0.5 باشد";
+  if (u.url && !/^https:\/\//.test(u.url.trim())) return "لینک دانلود باید با https:// شروع شود";
+  return "";
+}
+function ufields(box, u, onChange) {
+  const add = (label, el) => { const l = document.createElement("label"); l.textContent = label; box.appendChild(l); box.appendChild(el); };
+  const mk = (tag, key, opts = {}) => {
+    const el = document.createElement(tag);
+    if (tag === "input") el.type = opts.type || "text";
+    if (opts.ltr) el.className = "ltr";
+    if (opts.ph) el.placeholder = opts.ph;
+    el.value = u[key] == null || u[key] === 0 ? "" : u[key];
+    el.oninput = () => { u[key] = el.value; onChange(); };
+    return el;
+  };
+  add("آخرین نسخه (version name)", mk("input", "version", { ltr: true, ph: "1.0.5" }));
+  add("Build / versionCode (اختیاری)", mk("input", "build", { ltr: true, ph: "6" }));
+  add("متن پیام", mk("textarea", "message"));
+  add("لینک دانلود", mk("input", "url", { type: "url", ltr: true, ph: DEFAULT_DL }));
+  const mkSw = (key, text) => {
+    const sw = document.createElement("div"); sw.className = "switch";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = key === "enabled" ? u.enabled !== false : !!u[key];
+    cb.onchange = () => { u[key] = cb.checked; onChange(); };
+    const cl = document.createElement("span"); cl.textContent = text; sw.append(cb, cl); box.appendChild(sw);
+  };
+  mkSw("enabled", "فعال باشد");
+  mkSw("mandatory", "اجباری (بدون دکمهٔ «بعداً»)");
+}
+function renderUForm() { udraft = ublank(); $("uform").innerHTML = ""; ufields($("uform"), udraft, () => {}); }
+function renderU() {
+  const list = $("ulist"); list.innerHTML = "";
+  $("ucount").textContent = updates.length ? `${updates.length} مورد` : "";
+  if (!updates.length) { list.innerHTML = '<div class="empty">اعلان به‌روزرسانی وجود ندارد.</div>'; return; }
+  updates.forEach((u, i) => {
+    if (!u._k) u._k = Math.random().toString(36).slice(2);
+    const box = document.createElement("div"); box.className = "item";
+    const p = uproblem(u); if (p) box.style.borderColor = "#ff6b7a";
+    const tag = u.enabled === false ? ["off", "غیرفعال"] : u.mandatory ? ["warn", "اجباری"] : ["on", "فعال"];
+    box.innerHTML = `<div class="head"><span class="num">${i + 1}</span><span class="tag ${tag[0]}">${tag[1]}</span>
+      <span class="summary ltr">v${esc(u.version)}${u.build ? " (" + esc(u.build) + ")" : ""} — ${esc(u.message)}</span>
+      <div class="row" style="flex:none;gap:6px">
+        <button class="icon edit" title="ویرایش">✎</button>
+        <button class="icon del" title="حذف">✕</button>
+      </div></div>`;
+    if (uopen.has(u._k)) {
+      const ed = document.createElement("div"); ed.className = "editor"; box.appendChild(ed);
+      ufields(ed, u, mark);
+      const ok = document.createElement("button"); ok.type = "button"; ok.className = "ghost"; ok.style.marginTop = "10px"; ok.textContent = "✓ تأیید ویرایش";
+      ok.onclick = () => { uopen.delete(u._k); renderU(); }; ed.appendChild(ok);
+      if (p) { const e = document.createElement("div"); e.className = "err"; e.textContent = p; ed.appendChild(e); }
+    }
+    box.querySelector(".edit").onclick = () => { uopen.has(u._k) ? uopen.delete(u._k) : uopen.add(u._k); renderU(); };
+    box.querySelector(".del").onclick = () => { if (confirm("این اعلان حذف شود؟")) { updates.splice(i, 1); mark(); renderU(); } };
+    list.appendChild(box);
+  });
+}
+function uadd() {
+  const p = uproblem(udraft); if (p) { status(p, false); return; }
+  updates.unshift(unorm(udraft)); mark(); renderUForm(); renderU();
+  status("اعلان به‌روزرسانی اضافه شد. برای انتشار «ذخیره و انتشار» را بزنید.", true);
 }
 function renderForm() { draft = blank(); $("form").innerHTML = ""; fields($("form"), draft, () => {}); }
 function render() {
@@ -174,11 +252,12 @@ async function load() {
   status("در حال بارگذاری…");
   try {
     const r = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
-    if (r.status === 404) { items = []; render(); status("فایل هنوز وجود ندارد؛ با ذخیره ساخته می‌شود.", true); return; }
+    if (r.status === 404) { items = []; updates = []; render(); renderU(); status("فایل هنوز وجود ندارد؛ با ذخیره ساخته می‌شود.", true); return; }
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
     const data = JSON.parse(b64decode((await r.json()).content));
     items = (Array.isArray(data.items) ? data.items : (data.id ? [data] : [])).map(norm);
-    open.clear(); dirty = false; render();
+    updates = (Array.isArray(data.update_notices) ? data.update_notices : []).map(unorm);
+    open.clear(); uopen.clear(); dirty = false; render(); renderU();
     status("اطلاعیه‌ها بارگذاری شد.", true);
   } catch (e) { status("خطا در بارگذاری: " + e.message, false); }
 }
@@ -190,7 +269,10 @@ async function save() {
   const ids = clean.map(a => a.id); if (new Set(ids).size !== ids.length) { status("شناسهٔ تکراری وجود دارد.", false); return; }
   // Top-level fields = first enabled item, so older app versions still show one announcement.
   const first = clean.find(a => a.enabled) || { id: "", enabled: false, title: "", message: "", button_text: "", button_url: "", level: "info" };
-  const data = { ...first, items: clean };
+  const ubad = updates.map(uproblem).filter(Boolean);
+  if (ubad.length) { status("اعلان به‌روزرسانی ایراد دارد: " + ubad[0], false); return; }
+  const uclean = updates.map(unorm);
+  const data = { ...first, items: clean, update_notices: uclean };
   status("در حال ذخیره…");
   try {
     const g = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
@@ -199,7 +281,7 @@ async function save() {
     if (sha) body.sha = sha;
     const r = await fetch(API, { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
-    items = clean; dirty = false; render();
+    items = clean; updates = uclean; dirty = false; render(); renderU();
     status("ذخیره شد ✓ (ممکن است تا چند دقیقه طول بکشد تا اپ نسخه جدید را ببیند)", true);
   } catch (e) { status("خطا در ذخیره: " + e.message, false); }
 }
@@ -208,10 +290,17 @@ $("saveToken").onclick = () => { localStorage.setItem("dani_gh_token", token());
 $("forgetToken").onclick = () => { localStorage.removeItem("dani_gh_token"); $("token").value = ""; status("توکن حذف شد.", true); };
 $("load").onclick = () => { if (!dirty || confirm("تغییرات ذخیره‌نشده از بین می‌رود. ادامه؟")) load(); };
 $("add").onclick = add;
+$("uadd").onclick = uadd;
 $("save").onclick = save;
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
-renderForm(); render();
-load();
+renderForm(); render(); renderUForm(); renderU();
+if (location.hash === "#demo") {
+  items = [norm({ id: "a-demo", enabled: true, title: "Dan.vpn", message: "نمونه اطلاعیه" })];
+  updates = [unorm({ version: "1.0.5", message: "نسخهٔ جدید Dan.vpn آماده است.", mandatory: false }), unorm({ version: "1.0.4", build: 6, message: "قفل کانفیگ‌ها", mandatory: true, enabled: false })];
+  render(); renderU();
+} else {
+  load();
+}
 </script>
 </body>
 </html>
