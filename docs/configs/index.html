@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>کانفیگ‌های رایگان Dan.vpn</title>
+<title>پنل Dan.vpn — کانفیگ‌ها و حامیان</title>
 <style>
   :root { --bg:rgb(12,25,44); --card:#13243d; --line:#24395a; --txt:#e9eef7; --mut:#9fb0c9; --pur:#B44CFF; --cy:#3DE0FF; }
   * { box-sizing: border-box; }
@@ -38,15 +38,29 @@
   .empty { color:var(--mut); text-align:center; padding:18px 0; }
   .sticky { position:sticky; bottom:0; padding:12px 0; background:linear-gradient(transparent, var(--bg) 35%); }
   .sticky button { width:100%; padding:14px; font-size:16px; box-shadow:0 0 24px rgba(180,76,255,.45); }
+  .summary { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+  .summary.ltrs { direction:ltr; text-align:left; font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12px; color:var(--mut); }
+  .editor { margin-top:8px; border-top:1px dashed var(--line); padding-top:6px; }
+  .editor[hidden] { display:none; }
+  input[type=datetime-local], input[type=url] { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0a1424; color:var(--txt); font:inherit; color-scheme:dark; }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+  @media (max-width:520px) { .two { grid-template-columns:minmax(0,1fr); gap:0; } }
+  input, textarea, select { max-width:100%; min-width:0; }
+  html, body { overflow-x:hidden; }
+  .tag.on { color:#5be38b; border-color:rgba(91,227,139,.5); } .tag.off { color:#ff6b7a; border-color:rgba(255,107,122,.5); } .tag.wait { color:#f2c94c; border-color:rgba(242,201,76,.5); }
+  h2 { font-size:16px; margin:0 0 4px; }
+  .file { display:block; width:100%; padding:14px; border:1px dashed var(--line); border-radius:12px; background:#0a1424; color:var(--mut); }
+  .banner { margin-top:6px; border-radius:14px; padding:10px 12px; background:linear-gradient(90deg,rgba(180,76,255,.2),rgba(61,224,255,.13)); border:1px solid rgba(180,76,255,.4); display:flex; gap:8px; align-items:center; font-size:13px; }
+  .banner .b { background:linear-gradient(90deg,var(--pur),#7b5cff); border-radius:10px; padding:4px 10px; font-weight:bold; white-space:nowrap; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>کانفیگ‌های رایگان Dan.vpn</h1>
+    <h1>پنل Dan.vpn</h1>
     <nav><a href="../announce/">اطلاعیه‌ها</a></nav>
   </header>
-  <p class="sub">این صفحه فایل رمزگذاری‌شدهٔ <code>free_configs.enc</code> را ویرایش می‌کند (روی GitHub خوانا نیست). اپ هنگام باز شدن و به‌روزرسانی، این لیست را به‌عنوان گروه «کانفیگ‌های رایگان» برای همهٔ کاربران نشان می‌دهد (موارد جدید اضافه و موارد حذف‌شده پاک می‌شوند).</p>
+  <p class="sub">این صفحه فایل رمزگذاری‌شدهٔ <code>free_configs.enc</code> را ویرایش می‌کند (روی GitHub خوانا نیست): لینک‌های کانفیگ رایگان، فایل‌های OpenVPN و پیام‌های حامیان. اپ هنگام باز شدن و به‌روزرسانی، کانفیگ‌ها را در گروه «کانفیگ‌های رایگان» نشان می‌دهد (موارد جدید اضافه و موارد حذف‌شده پاک می‌شوند) و پیام‌های حامیان را به‌صورت بنر بالای صفحهٔ اصلی.</p>
 
   <div class="card">
     <label for="token">توکن GitHub (دسترسی contents: write روی همین مخزن)</label>
@@ -63,23 +77,41 @@
       <button id="saveKey" class="ghost" type="button">ذخیره کلید در این مرورگر</button>
       <button id="forgetKey" class="ghost" type="button">حذف کلید</button>
     </div>
-    <small>کلید فقط در همین مرورگر می‌ماند و هرگز فرستاده نمی‌شود؛ لیست پیش از ارسال در همین مرورگر رمزگذاری (AES-256-GCM) می‌شود.</small>
+    <small>کلید فقط در همین مرورگر می‌ماند و هرگز فرستاده نمی‌شود؛ همه‌چیز پیش از ارسال در همین مرورگر رمزگذاری (AES-256-GCM) می‌شود.</small>
   </div>
 
+  <!-- 1. Links -->
   <div class="card">
-    <label for="bulk">افزودن کانفیگ (هر خط یک لینک: vless / vmess / trojan / ss / hysteria2 یا لینک سابسکریپشن https)</label>
+    <h2>۱. لینک‌های کانفیگ رایگان</h2>
+    <label for="bulk">افزودن (هر خط یک لینک: vless / vmess / trojan / ss / hysteria2 یا لینک سابسکریپشن https)</label>
     <textarea id="bulk" class="ltr" placeholder="vless://…&#10;https://example.com/sub"></textarea>
     <label for="bulkName">نام (اختیاری؛ برای چند خط شماره اضافه می‌شود)</label>
     <input id="bulkName" type="text" placeholder="مثلاً آلمان ۱">
-    <div class="row" style="margin-top:10px"><button id="add" type="button">+ افزودن به لیست</button></div>
+    <div class="row" style="margin-top:10px"><button id="addLinks" type="button">+ افزودن لینک</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><b>لیست لینک‌ها</b><small id="countLinks"></small></div>
+    <div id="listLinks"></div>
   </div>
 
+  <!-- 2. OpenVPN files -->
   <div class="card">
-    <div class="row" style="justify-content:space-between"><b>لیست فعلی</b><small id="count"></small></div>
-    <div id="list"></div>
-    <div id="status"></div>
+    <h2>۲. فایل‌های OpenVPN (.ovpn)</h2>
+    <label for="ovpnFiles">یک یا چند فایل .ovpn انتخاب کنید (نام فایل به‌عنوان نام سرور استفاده می‌شود و قابل ویرایش است)</label>
+    <input id="ovpnFiles" class="file" type="file" accept=".ovpn,.conf,text/plain" multiple>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><b>لیست فایل‌ها</b><small id="countOvpn"></small></div>
+    <div id="listOvpn"></div>
   </div>
 
+  <!-- 3. Sponsors -->
+  <div class="card">
+    <h2>۳. حامیان (بنر بالای صفحهٔ اصلی)</h2>
+    <small>چند پیام فعال به‌نوبت در بنر نمایش داده می‌شوند. کاربر می‌تواند هر پیام را با ✕ ببندد؛ اگر پیام را ویرایش کنید دوباره نمایش داده می‌شود. زمان‌ها به وقت تهران است؛ خالی = بدون محدودیت.</small>
+    <div id="sponsorForm"></div>
+    <div class="row" style="margin-top:10px"><button id="addSponsor" type="button">+ افزودن حامی</button></div>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><b>لیست حامیان</b><small id="countSponsors"></small></div>
+    <div id="listSponsors"></div>
+  </div>
+
+  <div id="status"></div>
   <div class="sticky"><button id="save" type="button">ذخیره و انتشار</button></div>
 </main>
 <script>
@@ -89,9 +121,11 @@ const AAD = new TextEncoder().encode("dan-free-v1");
 const BRANCH = "main";
 const API = `https://api.github.com/repos/${REPO}/contents/${PATH}`;
 const SCHEMES = /^(vless|vmess|trojan|ss|ssr|hysteria2|hy2|hysteria|tuic|wireguard|wg|socks|https?):\/\//i;
+const TEHRAN_MS = 3.5 * 3600 * 1000; // Iran has used a fixed UTC+03:30 since 2022.
 const $ = (id) => document.getElementById(id);
-let items = [];
+let links = [], ovpns = [], sponsors = [];
 let dirty = false;
+const open = new Set(); // ids of items whose editor is open
 
 function status(msg, ok) { const s = $("status"); s.textContent = msg; s.className = ok === undefined ? "" : (ok ? "ok" : "err"); }
 function token() { return $("token").value.trim(); }
@@ -100,7 +134,8 @@ function headers() {
   if (token()) h["Authorization"] = "Bearer " + token();
   return h;
 }
-function b64encode(str) { const b = new TextEncoder().encode(str); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }
+function bytesToB64(b) { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }
+function b64encode(str) { return bytesToB64(new TextEncoder().encode(str)); }
 function b64decode(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
 function rawKey() {
   const v = $("ckey").value.trim(); if (!v) throw new Error("ابتدا کلید رمزگذاری را وارد کنید.");
@@ -109,7 +144,6 @@ function rawKey() {
   return b;
 }
 async function cryptoKey() { return crypto.subtle.importKey("raw", rawKey(), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); }
-function bytesToB64(b) { let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); }
 async function encryptText(text) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: AAD, tagLength: 128 }, await cryptoKey(), new TextEncoder().encode(text)));
@@ -124,83 +158,212 @@ async function decryptText(b64) {
     return new TextDecoder().decode(pt);
   } catch (_) { throw new Error("کلید اشتباه است یا فایل خراب است."); }
 }
-function kind(uri) { const m = uri.trim().match(/^([a-z0-9]+):\/\//i); if (!m) return "؟"; const k = m[1].toLowerCase(); return (k === "http" || k === "https") ? "سابسکریپشن" : k; }
-function valid(uri) { return SCHEMES.test(uri.trim()); }
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function kind(uri) { const m = (uri || "").trim().match(/^([a-z0-9]+):\/\//i); if (!m) return "؟"; const k = m[1].toLowerCase(); return (k === "http" || k === "https") ? "سابسکریپشن" : k; }
+function valid(uri) { return SCHEMES.test((uri || "").trim()); }
+function ovpnValid(t) { return /^\s*remote\s+\S+/m.test(t || ""); }
+function urlValid(u) { return !u || /^(https:\/\/|tg:\/\/)/i.test(u.trim()); }
 function mark() { dirty = true; }
+// Tehran wall time <-> epoch ms (datetime-local values)
+function toMs(v) { if (!v) return 0; const t = Date.parse(v + ":00Z"); return isNaN(t) ? 0 : t - TEHRAN_MS; }
+function fromMs(ms) { return ms ? new Date(ms + TEHRAN_MS).toISOString().slice(0, 16) : ""; }
+function fmt(ms) { return ms ? fromMs(ms).replace("T", " ") : ""; }
+function sponsorState(s) {
+  const now = Date.now();
+  if (s.start_ms && now < s.start_ms) return ["wait", "زمان‌بندی‌شده"];
+  if (s.end_ms && now >= s.end_ms) return ["off", "پایان‌یافته"];
+  return ["on", "فعال"];
+}
+function esc(t) { const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
 
-function render() {
-  const list = $("list");
+// Generic list renderer: ▲ ▼ ✎ ✕ on every item; ✎ opens the editor built by fill().
+function renderList(arr, listId, countId, emptyText, summary, fill) {
+  const list = $(listId);
   list.innerHTML = "";
-  $("count").textContent = items.length ? `${items.length} مورد` : "";
-  if (!items.length) { list.innerHTML = '<div class="empty">هنوز کانفیگی اضافه نشده است.</div>'; return; }
-  items.forEach((it, i) => {
+  $(countId).textContent = arr.length ? `${arr.length} مورد` : "";
+  if (!arr.length) { list.innerHTML = `<div class="empty">${emptyText}</div>`; return; }
+  arr.forEach((it, i) => {
+    if (!it._id) it._id = uid();
     const box = document.createElement("div");
-    box.className = "item" + (valid(it.uri) ? "" : " bad");
+    const sm = summary(it);
+    box.className = "item" + (sm.bad ? " bad" : "");
     box.innerHTML = `
       <div class="head">
-        <div class="row"><span class="num">${i + 1}</span><span class="tag"></span></div>
-        <div class="row">
+        <span class="num">${i + 1}</span>
+        <span class="tag ${sm.tagClass || ""}">${esc(sm.tag)}</span>
+        <span class="summary ${sm.ltr ? "ltrs" : ""}">${esc(sm.text)}</span>
+        <div class="row" style="flex:none">
           <button class="icon up" title="بالا" ${i === 0 ? "disabled" : ""}>▲</button>
-          <button class="icon down" title="پایین" ${i === items.length - 1 ? "disabled" : ""}>▼</button>
+          <button class="icon down" title="پایین" ${i === arr.length - 1 ? "disabled" : ""}>▼</button>
+          <button class="icon edit" title="ویرایش">✎</button>
           <button class="icon del" title="حذف">✕</button>
         </div>
       </div>
-      <label>نام (اختیاری)</label><input type="text" class="name">
-      <label>لینک کانفیگ یا سابسکریپشن</label><textarea class="ltr uri" style="min-height:60px"></textarea>`;
-    box.querySelector(".tag").textContent = kind(it.uri);
-    const name = box.querySelector(".name"), uri = box.querySelector(".uri");
-    name.value = it.name || ""; uri.value = it.uri || "";
-    name.oninput = () => { it.name = name.value; mark(); };
-    uri.oninput = () => { it.uri = uri.value.trim(); box.className = "item" + (valid(it.uri) ? "" : " bad"); box.querySelector(".tag").textContent = kind(it.uri); mark(); };
-    box.querySelector(".up").onclick = () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; mark(); render(); };
-    box.querySelector(".down").onclick = () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; mark(); render(); };
-    box.querySelector(".del").onclick = () => { if (confirm("این مورد حذف شود؟")) { items.splice(i, 1); mark(); render(); } };
+      <div class="editor" ${open.has(it._id) ? "" : "hidden"}></div>`;
+    const ed = box.querySelector(".editor");
+    if (open.has(it._id)) fill(ed, it, () => renderAll(true));
+    box.querySelector(".up").onclick = () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; mark(); renderAll(); };
+    box.querySelector(".down").onclick = () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; mark(); renderAll(); };
+    box.querySelector(".edit").onclick = () => { open.has(it._id) ? open.delete(it._id) : open.add(it._id); renderAll(); };
+    box.querySelector(".del").onclick = () => { if (confirm("این مورد حذف شود؟")) { arr.splice(i, 1); open.delete(it._id); mark(); renderAll(); } };
     list.appendChild(box);
   });
 }
+function field(ed, label, value, opts, onInput) {
+  const l = document.createElement("label"); l.textContent = label; ed.appendChild(l);
+  const el = document.createElement(opts.area ? "textarea" : "input");
+  if (!opts.area) el.type = opts.type || "text";
+  if (opts.ltr) el.className = "ltr";
+  if (opts.min) el.style.minHeight = opts.min;
+  if (opts.ph) el.placeholder = opts.ph;
+  el.value = value || "";
+  el.oninput = () => { onInput(el.value); mark(); };
+  ed.appendChild(el);
+  return el;
+}
+function doneButton(ed, refresh) {
+  const row = document.createElement("div"); row.className = "row"; row.style.marginTop = "10px";
+  const b = document.createElement("button"); b.type = "button"; b.className = "ghost"; b.textContent = "✓ تأیید ویرایش";
+  b.onclick = refresh; row.appendChild(b); ed.appendChild(row);
+}
 
-function add() {
+function renderLinks() {
+  renderList(links, "listLinks", "countLinks", "هنوز لینکی اضافه نشده است.",
+    it => ({ tag: kind(it.uri), text: it.name || it.uri, ltr: !it.name, bad: !valid(it.uri) }),
+    (ed, it, refresh) => {
+      field(ed, "نام (اختیاری)", it.name, {}, v => it.name = v);
+      field(ed, "لینک کانفیگ یا سابسکریپشن", it.uri, { area: true, ltr: true, min: "60px" }, v => it.uri = v.trim());
+      doneButton(ed, () => { open.delete(it._id); refresh(); });
+    });
+}
+function renderOvpn() {
+  renderList(ovpns, "listOvpn", "countOvpn", "هنوز فایلی اضافه نشده است.",
+    it => ({ tag: "ovpn", text: it.name || "(بدون نام)", bad: !ovpnValid(it.content) }),
+    (ed, it, refresh) => {
+      field(ed, "نام سرور", it.name, {}, v => it.name = v);
+      field(ed, "محتوای فایل .ovpn", it.content, { area: true, ltr: true, min: "160px" }, v => it.content = v);
+      const l = document.createElement("label"); l.textContent = "جایگزینی با فایل دیگر"; ed.appendChild(l);
+      const f = document.createElement("input"); f.type = "file"; f.accept = ".ovpn,.conf,text/plain"; f.className = "file";
+      f.onchange = async () => { if (f.files[0]) { it.content = await f.files[0].text(); mark(); renderAll(); } };
+      ed.appendChild(f);
+      doneButton(ed, () => { open.delete(it._id); refresh(); });
+    });
+}
+function sponsorFields(ed, it) {
+  field(ed, "متن پیام", it.message, { area: true, min: "60px", ph: "دوستان عزیز، در کانال … عضو شوید" }, v => it.message = v);
+  const two = document.createElement("div"); two.className = "two"; ed.appendChild(two);
+  const a = document.createElement("div"), b = document.createElement("div"); two.append(a, b);
+  field(a, "متن دکمه (اختیاری)", it.button_text, { ph: "عضویت" }, v => it.button_text = v);
+  field(b, "لینک دکمه (t.me)", it.button_url, { type: "url", ltr: true, ph: "https://t.me/…" }, v => it.button_url = v.trim());
+  const two2 = document.createElement("div"); two2.className = "two"; ed.appendChild(two2);
+  const c = document.createElement("div"), d = document.createElement("div"); two2.append(c, d);
+  field(c, "شروع نمایش (وقت تهران، اختیاری)", fromMs(it.start_ms), { type: "datetime-local" }, v => it.start_ms = toMs(v));
+  field(d, "پایان نمایش (وقت تهران، اختیاری)", fromMs(it.end_ms), { type: "datetime-local" }, v => it.end_ms = toMs(v));
+}
+function renderSponsors() {
+  renderList(sponsors, "listSponsors", "countSponsors", "هنوز حامی‌ای اضافه نشده است.",
+    it => {
+      const [cls, label] = sponsorState(it);
+      const when = (it.start_ms || it.end_ms) ? ` (${fmt(it.start_ms) || "…"} → ${fmt(it.end_ms) || "…"})` : "";
+      return { tag: label, tagClass: cls, text: (it.message || "") + when, bad: !it.message || !urlValid(it.button_url) || (it.start_ms && it.end_ms && it.end_ms <= it.start_ms) };
+    },
+    (ed, it, refresh) => {
+      sponsorFields(ed, it);
+      const p = document.createElement("div"); p.className = "banner";
+      p.innerHTML = `<span style="flex:1">${esc(it.message)}</span>${it.button_url ? `<span class="b">${esc(it.button_text || "عضویت")}</span>` : ""}<span>✕</span>`;
+      ed.appendChild(p);
+      doneButton(ed, () => { open.delete(it._id); refresh(); });
+    });
+}
+let draft = null;
+function renderSponsorForm() {
+  draft = { message: "", button_text: "", button_url: "", start_ms: 0, end_ms: 0 };
+  const f = $("sponsorForm"); f.innerHTML = "";
+  sponsorFields(f, draft);
+}
+function renderAll() { renderLinks(); renderOvpn(); renderSponsors(); }
+
+function addLinks() {
   const lines = $("bulk").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   if (!lines.length) { status("ابتدا لینک را وارد کنید.", false); return; }
   const bad = lines.filter(l => !valid(l));
   if (bad.length) { status(`${bad.length} خط لینک معتبر نیست (باید با vless:// ، vmess:// ، trojan:// ، ss:// ، hysteria2:// یا https:// شروع شود).`, false); return; }
   const base = $("bulkName").value.trim();
-  lines.forEach((l, k) => items.push({ name: base ? (lines.length > 1 ? `${base} ${k + 1}` : base) : "", uri: l }));
+  lines.forEach((l, k) => links.push({ name: base ? (lines.length > 1 ? `${base} ${k + 1}` : base) : "", uri: l }));
   $("bulk").value = ""; $("bulkName").value = "";
-  mark(); render();
-  status(`${lines.length} مورد اضافه شد. برای انتشار «ذخیره و انتشار» را بزنید.`, true);
+  mark(); renderAll();
+  status(`${lines.length} لینک اضافه شد. برای انتشار «ذخیره و انتشار» را بزنید.`, true);
+}
+async function addOvpnFiles() {
+  const files = [...$("ovpnFiles").files];
+  let ok = 0, bad = [];
+  for (const f of files) {
+    const text = await f.text();
+    if (!ovpnValid(text)) { bad.push(f.name); continue; }
+    ovpns.push({ name: f.name.replace(/\.(ovpn|conf)$/i, ""), content: text });
+    ok++;
+  }
+  $("ovpnFiles").value = "";
+  if (ok) { mark(); renderAll(); }
+  status(bad.length ? `${ok} فایل اضافه شد؛ ${bad.length} فایل معتبر نبود (خط remote ندارد): ${bad.join("، ")}` : `${ok} فایل اضافه شد. برای انتشار «ذخیره و انتشار» را بزنید.`, !bad.length);
+}
+function addSponsor() {
+  const d = draft;
+  if (!d.message.trim()) { status("متن پیام حامی را وارد کنید.", false); return; }
+  if (!urlValid(d.button_url)) { status("لینک دکمه باید با https:// (مثلاً https://t.me/…) شروع شود.", false); return; }
+  if (d.start_ms && d.end_ms && d.end_ms <= d.start_ms) { status("زمان پایان باید بعد از زمان شروع باشد.", false); return; }
+  sponsors.push({ id: uid(), message: d.message.trim(), button_text: d.button_text.trim(), button_url: d.button_url.trim(), start_ms: d.start_ms || 0, end_ms: d.end_ms || 0 });
+  renderSponsorForm(); mark(); renderAll();
+  status("حامی اضافه شد. برای انتشار «ذخیره و انتشار» را بزنید.", true);
+}
+
+function fromData(data) {
+  links = []; ovpns = [];
+  (data.items || []).forEach(x => {
+    if ((x.type || "").toLowerCase() === "ovpn") ovpns.push({ name: x.name || "", content: x.content || "" });
+    else links.push({ name: x.name || "", uri: (x.uri || "").trim() });
+  });
+  sponsors = (data.sponsors || []).map(s => ({ id: s.id || uid(), message: s.message || "", button_text: s.button_text || "", button_url: s.button_url || "", start_ms: +s.start_ms || 0, end_ms: +s.end_ms || 0 }));
+  open.clear();
+}
+function toData() {
+  const l = links.map(x => ({ type: "link", name: (x.name || "").trim(), uri: (x.uri || "").trim() })).filter(x => x.uri);
+  const o = ovpns.map(x => ({ type: "ovpn", name: (x.name || "").trim(), content: x.content || "" })).filter(x => x.content.trim());
+  const s = sponsors.map(x => ({ id: x.id, message: (x.message || "").trim(), button_text: (x.button_text || "").trim(), button_url: (x.button_url || "").trim(), start_ms: x.start_ms || 0, end_ms: x.end_ms || 0 })).filter(x => x.message);
+  return { version: 2, updated: new Date().toISOString(), items: [...l, ...o], sponsors: s };
 }
 
 async function load() {
   status("در حال بارگذاری…");
   try {
     const r = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
-    if (r.status === 404) { items = []; render(); status("فایل هنوز وجود ندارد؛ با ذخیره ساخته می‌شود.", true); return; }
+    if (r.status === 404) { fromData({}); renderAll(); status("فایل هنوز وجود ندارد؛ با ذخیره ساخته می‌شود.", true); return; }
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
     const j = await r.json();
-    const data = JSON.parse(await decryptText(b64decode(j.content)));
-    items = (data.items || []).map(x => ({ name: x.name || "", uri: (x.uri || "").trim() }));
-    dirty = false; render();
-    status("لیست فعلی بارگذاری شد.", true);
+    let content = j.content;
+    if (!content && j.download_url) content = b64encode(await (await fetch(j.download_url + "?t=" + Date.now(), { cache: "no-store" })).text());
+    fromData(JSON.parse(await decryptText(b64decode(content))));
+    dirty = false; renderAll();
+    status("اطلاعات فعلی بارگذاری شد.", true);
   } catch (e) { status("خطا در بارگذاری: " + e.message, false); }
 }
 
 async function save() {
   if (!token()) { status("ابتدا توکن را وارد کنید.", false); return; }
   try { rawKey(); } catch (e) { status(e.message, false); return; }
-  const clean = items.map(x => ({ name: (x.name || "").trim(), uri: (x.uri || "").trim() })).filter(x => x.uri);
-  const bad = clean.filter(x => !valid(x.uri));
-  if (bad.length) { status(`${bad.length} مورد لینک نامعتبر دارد (با قرمز مشخص شده).`, false); return; }
+  if (links.some(x => x.uri && !valid(x.uri))) { status("بعضی لینک‌ها نامعتبرند (با قرمز مشخص شده).", false); return; }
+  if (ovpns.some(x => !ovpnValid(x.content))) { status("بعضی فایل‌های ovpn نامعتبرند (با قرمز مشخص شده).", false); return; }
+  if (sponsors.some(x => !x.message.trim() || !urlValid(x.button_url) || (x.start_ms && x.end_ms && x.end_ms <= x.start_ms))) { status("بعضی حامیان ایراد دارند (با قرمز مشخص شده).", false); return; }
   status("در حال ذخیره…");
   try {
     const g = await fetch(`${API}?ref=${BRANCH}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
     const sha = g.ok ? (await g.json()).sha : null;
-    const data = { version: 1, updated: new Date().toISOString(), items: clean };
-    const body = { message: `free configs: ${clean.length} item(s)`, content: b64encode(await encryptText(JSON.stringify(data)) + "\n"), branch: BRANCH };
+    const data = toData();
+    const body = { message: `free configs: ${data.items.length} item(s), ${data.sponsors.length} sponsor(s)`, content: b64encode(await encryptText(JSON.stringify(data)) + "\n"), branch: BRANCH };
     if (sha) body.sha = sha;
     const r = await fetch(API, { method: "PUT", headers: { ...headers(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status + " " + (await r.text()));
-    items = clean; dirty = false; render();
+    fromData(data); dirty = false; renderAll();
     status("ذخیره شد ✓ (تا چند دقیقه طول می‌کشد تا اپ‌ها نسخهٔ جدید را ببینند)", true);
   } catch (e) { status("خطا در ذخیره: " + e.message, false); }
 }
@@ -212,23 +375,33 @@ $("ckey").value = localStorage.getItem("dan_free_key") || "";
 $("saveKey").onclick = () => { try { rawKey(); localStorage.setItem("dan_free_key", $("ckey").value.trim()); status("کلید در این مرورگر ذخیره شد.", true); load(); } catch (e) { status(e.message, false); } };
 $("forgetKey").onclick = () => { localStorage.removeItem("dan_free_key"); $("ckey").value = ""; status("کلید حذف شد.", true); };
 $("load").onclick = () => { if (!dirty || confirm("تغییرات ذخیره‌نشده از بین می‌رود. ادامه؟")) load(); };
-$("add").onclick = add;
+$("addLinks").onclick = addLinks;
+$("ovpnFiles").onchange = addOvpnFiles;
+$("addSponsor").onclick = addSponsor;
 $("save").onclick = save;
 window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
-render();
+renderSponsorForm();
+renderAll();
 if (location.hash === "#demo") {
   // Preview only (screenshots): sample rows, nothing is loaded or saved.
-  items = [
-    { name: "آلمان ۱", uri: "vless://00000000-0000-0000-0000-000000000000@de.example.com:443?security=reality#DE" },
-    { name: "هلند", uri: "trojan://password@nl.example.com:443#NL" },
-    { name: "", uri: "https://example.com/sub/free" },
-  ];
-  render();
+  fromData({
+    items: [
+      { type: "link", name: "آلمان ۱", uri: "vless://00000000-0000-0000-0000-000000000000@de.example.com:443?security=reality#DE" },
+      { type: "link", name: "", uri: "https://example.com/sub/free" },
+      { type: "ovpn", name: "Netherlands-UDP", content: "client\ndev tun\nproto udp\nremote nl.example.com 1194\n" },
+    ],
+    sponsors: [
+      { id: "demo1", message: "دوستان عزیز، در کانال ما عضو شوید تا کانفیگ‌های جدید را زودتر بگیرید.", button_text: "عضویت", button_url: "https://t.me/example", start_ms: 0, end_ms: 0 },
+      { id: "demo2", message: "حامی ویژهٔ این هفته", button_text: "", button_url: "https://t.me/example2", start_ms: Date.now() + 86400000, end_ms: Date.now() + 8 * 86400000 },
+    ],
+  });
+  open.add(sponsors[0]._id = "d1");
+  renderAll();
   status("پیش‌نمایش (نمونه)", true);
 } else if ($("ckey").value) {
   load();
 } else {
-  status("برای دیدن و ویرایش لیست، کلید رمزگذاری را وارد و ذخیره کنید.");
+  status("برای دیدن و ویرایش، کلید رمزگذاری را وارد و ذخیره کنید.");
 }
 </script>
 </body>
